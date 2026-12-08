@@ -1,0 +1,15 @@
+# Local-only / generated files
+drafter-training/
+opencode.json
+model
+*.log
+.ramwatch.log
+.warmup_long_prefill.log
+__pycache__/
+*.pyc
+*.pyo
+
+# Scratch / unreferenced
+fix-vllm/experiments/
+fix-vllm/results/
+fix-vllm/logs/

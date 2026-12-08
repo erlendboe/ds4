@@ -1,0 +1,26 @@
+ds4
+Copyright 2026 Erlend Bøe <erlendboe@users.noreply.github.com>
+
+This product includes software derived from the following projects, under
+their respective licenses:
+
+- vLLM (Apache-2.0) — the DeepSeek-V4 B12X model, kernels, and runtime
+  patches. https://github.com/vllm-project/vllm
+- eugr / spark-vllm-docker (local-inference-lab B12X image) — the base
+  vLLM + FlashInfer b12x image. https://github.com/eugr/spark-vllm-docker
+- FlashInfer (Apache-2.0) — the b12x compressed-sparse MLA kernels.
+  https://github.com/flashinfer-org/flashinfer
+- sparkinfer (vcruz305) — the ported SparkInfer kernels/overlay.
+  https://github.com/vcruz305/sparkinfer
+- vllm-exl3 (vcruz305) — the EXL3 plugin. https://github.com/vcruz305/vllm-exl3
+- ExLlamaV3 (turboderp, MIT) — the trellis/EXL3 kernels vendored under
+  mods/port-sparkinfer-mla/sparkinfer/gemm/trellis_linear/csrc/vendor.
+  https://github.com/turboderp-org/exllamav3
+- DeepSeek-V4-Flash-Vision-One-DGX-Spark (GaelicThunder) — the Kalibrated
+  Vision Exp pack and the overlay this stack ports.
+  https://github.com/GaelicThunder/DeepSeek-V4-Flash-Vision-One-DGX-Spark
+- vcruz305 MixedK pack — the base pack Kalibrated is built on.
+  https://huggingface.co/vcruz305/DSV4-Flash-Vision-ablit-EXL3-MixedK
+
+Model weights are not included in this repository and carry their own
+license.

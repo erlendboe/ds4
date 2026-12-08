@@ -1,0 +1,77 @@
+recipe_version: "1"
+name: DeepSeek-V4-Flash-Vision-Exp-GaelicThunder
+description: FALLBACK ONLY - lower-memory eugr vLLM 0.34 + EXL3 + B12X kernels using fp8_ds_mla KV. This image cannot read nvfp4_ds_mla and is the slow fp8 path; use only when B12X nvfp4 cannot fit.
+model: ~/models/deepseek-v4-flash-vision-kalibrated-spark/tp1
+container: vllm-node-dsv4-exl3:latest
+
+# No mods at launch: the container image is pre-baked by build-dsv4-image.sh.
+# This keeps startup fast and avoids mods that target removed files (b12x.py,
+# old instanttensor anchors) aborting the launch.
+mods: []
+
+defaults:
+  model: "/models/dsv4-vision/tp1"
+  dspark_draft_path: "/models/dsv4-vision/dspark-draft-k96"
+  port: 8000
+  host: 0.0.0.0
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.936
+  max_model_len: 262144
+  block_size: 256
+  max_num_seqs: 1
+  max_num_batched_tokens: 4096
+  max_cudagraph_capture_size: 12
+  num_speculative_tokens: 4
+
+env:
+  KV_CACHE_DTYPE: "fp8_ds_mla"
+  VLLM_DSV4_PADDED_NVFP4: "0"
+  VLLM_USE_AOT_COMPILE: "0"
+  VLLM_USE_BREAKABLE_CUDAGRAPH: "1"
+  VLLM_DEEPSEEK_V4_FLASHINFER_SM120_PREFILL: "0"
+  # Native b12x acceleration flags
+  VLLM_USE_B12X_MHC: "1"
+  VLLM_USE_B12X_MOE: "1"
+  VLLM_USE_B12X_SPARSE_INDEXER: "1"
+  VLLM_USE_B12X_WO_PROJECTION: "1"
+  VLLM_USE_B12X_FP8_GEMM: "1"
+  B12X_MOE_FORCE_A8: "1"
+  B12X_MOE_FORCE_A16: "0"
+  B12X_MHC_MAX_TOKENS: "16384"
+  VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN: "131072"
+  VLLM_DSPARK_REPLICATE_MARKOV_W1: "1"
+  VLLM_DSPARK_SHARD_MARKOV_HEAD: "1"
+  VLLM_DSPARK_SHARED_EXPERT_FIX: "1"
+  VLLM_EXL3_MODEL_DIR: "/models/dsv4-vision/tp1"
+  VLLM_B12X_DEBUG: "0"
+  VLLM_DEBUG_MAPPING: "0"
+  VLLM_EXL3_LOG_MARKERS: "0"
+
+command: |
+  vllm serve {model} \
+      --served-model-name deepseek-v4-flash-vision-exp \
+      --trust-remote-code \
+      --tensor-parallel-size {tensor_parallel} \
+      --kv-cache-dtype fp8_ds_mla \
+      --block-size {block_size} \
+      --max-model-len {max_model_len} \
+      --max-num-batched-tokens {max_num_batched_tokens} \
+      --long-prefill-token-threshold 4096 \
+      --enable-prefix-caching \
+      --async-scheduling \
+      --enable-chunked-prefill \
+      --skip-mm-profiling \
+      --mm-processor-cache-gb 0 \
+      --mm-encoder-attn-backend TORCH_SDPA \
+      --limit-mm-per-prompt '{{"image": 8}}' \
+      --tokenizer-mode deepseek_v4 \
+      --tool-call-parser deepseek_v4 \
+      --enable-auto-tool-choice \
+      --reasoning-parser deepseek_v4 \
+      --moe-backend b12x \
+      --linear-backend b12x \
+      --load-format instanttensor \
+      --attention-backend B12X \
+      --max-cudagraph-capture-size {max_cudagraph_capture_size} \
+      --compilation-config '{{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}}' \
+      --disable-custom-all-reduce

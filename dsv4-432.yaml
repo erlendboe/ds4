@@ -1,0 +1,101 @@
+recipe_version: "1"
+name: DeepSeek-V4-Flash-Vision-Exp-GaelicThunder
+description: Pre-baked B12X vLLM + EXL3 plugin + native B12X backend (nvfp4_ds_mla KV). Mods are baked into the image by build-dsv4-image.sh; the recipe applies none at launch.
+model: ~/models/deepseek-v4-flash-vision-kalibrated-spark/tp1
+container: vllm-node-dsv4-b12x-sparkinfmoe:latest
+
+# No mods at launch: the container image is pre-baked by build-dsv4-image.sh.
+# This keeps startup fast and avoids mods that target removed files (b12x.py,
+# old instanttensor anchors) aborting the launch.
+mods: []
+
+defaults:
+  model: "/models/dsv4-vision/tp1"
+  dspark_draft_path: "/models/dsv4-vision/dspark-draft-k128-perstage"
+  port: 8000
+  host: 0.0.0.0
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.94
+  max_model_len: 350000
+  block_size: 256
+  max_num_seqs: 1
+  max_num_batched_tokens: 4096
+  max_cudagraph_capture_size: 12
+  num_speculative_tokens: 5
+
+env:
+  KV_CACHE_DTYPE: "nvfp4_ds_mla"
+  VLLM_DSV4_PADDED_NVFP4: "0"
+  PYTORCH_CUDA_ALLOC_CONF: "expandable_segments:True"
+  CUTE_DSL_ARCH: "sm_121a"
+  VLLM_USE_AOT_COMPILE: "1"
+  VLLM_USE_BREAKABLE_CUDAGRAPH: "0"
+  VLLM_USE_FLASHINFER_SAMPLER: "1"
+  VLLM_USE_V2_MODEL_RUNNER: "1"
+  VLLM_MOE_SKIP_PADDING: "0"
+  VLLM_DEEPSEEK_V4_FLASHINFER_SM120_PREFILL: "0"
+  # Native b12x acceleration flags
+  VLLM_USE_B12X_MHC: "0"
+  VLLM_USE_B12X_MOE: "1"
+  VLLM_USE_B12X_SPARSE_INDEXER: "1"
+  VLLM_USE_B12X_WO_PROJECTION: "1"
+  VLLM_USE_B12X_FP8_GEMM: "1"
+  B12X_MLA_SM120_UNIFIED: "1"
+  B12X_MOE_FORCE_A8: "1"
+  B12X_MOE_FORCE_A16: "0"
+  B12X_MHC_MAX_TOKENS: "16384"
+  KV_FP8_ROPE: "0"
+  VLLM_MULTI_STREAM_GEMM_TOKEN_THRESHOLD: "4096"
+  DSPARK_CAPACITY: "0"
+  DSPARK_DYNAMIC_DRAFT_DEPTH: "0"
+  DSPARK_DYNAMIC_DRAFT_DEPTH_WINDOW: "8"
+  KV_OFFLOAD_GB: "0"
+  VLLM_USE_SIMPLE_KV_OFFLOAD: "0"
+  VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: "0"
+  VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN: "131072"
+  VLLM_DSPARK_REPLICATE_MARKOV_W1: "1"
+  VLLM_DSPARK_SHARD_MARKOV_HEAD: "1"
+  VLLM_DSPARK_SHARED_EXPERT_FIX: "1"
+  VLLM_EXL3_MODEL_DIR: "/models/dsv4-vision/tp1"
+  VLLM_B12X_DEBUG: "0"
+  VLLM_DEBUG_MAPPING: "0"
+  VLLM_EXL3_LOG_MARKERS: "0"
+  # One-shot KV layout dump at startup (per-layer byte offsets/strides, OOB and
+  # overlap detection). Set to 0 after the true-432 layout is understood.
+  VLLM_DIAG_KV_LAYOUT: "0"
+  VLLM_DIAG_NVFP4_DECODE: "0"
+  VLLM_DIAG_STATE_POOL: "0"
+  VLLM_DIAG_QRKV: "0"
+  VLLM_DIAG_NVFP4_SWA: "0"
+  VLLM_DIAG_COMP_SLOTS: "0"
+
+command: |
+  vllm serve {model} \
+      --served-model-name deepseek-v4-flash-vision-exp \
+      --trust-remote-code \
+      --tensor-parallel-size {tensor_parallel} \
+      --kv-cache-dtype nvfp4_ds_mla \
+      --block-size {block_size} \
+      --max-model-len {max_model_len} \
+      --max-num-batched-tokens {max_num_batched_tokens} \
+      --long-prefill-token-threshold 4096 \
+      --enable-prefix-caching \
+      --async-scheduling \
+      --no-scheduler-reserve-full-isl \
+      --enable-flashinfer-autotune \
+      --enable-chunked-prefill \
+      --skip-mm-profiling \
+      --mm-processor-cache-gb 0 \
+      --mm-encoder-attn-backend TORCH_SDPA \
+      --limit-mm-per-prompt '{{"image": 8}}' \
+      --tokenizer-mode deepseek_v4 \
+      --tool-call-parser deepseek_v4 \
+      --enable-auto-tool-choice \
+      --reasoning-parser deepseek_v4 \
+      --moe-backend b12x \
+      --linear-backend b12x \
+      --load-format instanttensor \
+      --attention-backend B12X \
+      --cudagraph-capture-sizes 1 2 4 8 16 \
+      --compilation-config '{{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}}' \
+      --disable-custom-all-reduce
