@@ -134,9 +134,6 @@ Two recipes are available:
 
 ## Read more
 
-The full study behind the Kalibrated pack (experts-vs-bits accounting,
-retention method, why these layers) is in
-[`../DeepSeek-V4-Flash-Vision-One-DGX-Spark/docs/KALIBRATED.md`](../DeepSeek-V4-Flash-Vision-One-DGX-Spark/docs/KALIBRATED.md).
 The legacy recipe that this stack replaces is the
 [GaelicThunder/DeepSeek-V4-Flash-Vision-One-DGX-Spark](https://github.com/GaelicThunder/DeepSeek-V4-Flash-Vision-One-DGX-Spark)
-repository (local checkout: `../DeepSeek-V4-Flash-Vision-One-DGX-Spark`).
+repository.
