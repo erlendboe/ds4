@@ -75,7 +75,7 @@ tokens / proposed draft tokens; `tau` is accepted tokens per verify step;
 `steps/s` is verify steps per second; `decode` is generated tokens per second.
 
 | drafter | mean alpha | coding | German | tau | decode tok/s | steps/s |
-|---|---|---|---:|---:|---:|---:|---:|
+|---|---|---|---|---:|---:|---:|
 | **K128-PERSTAGE** | **.563** | **.602** | .285 | **3.813** | **46.39** | **12.17** |
 | **K96-PERSTAGE** | **.547** | **.583** | **.295** | **3.736** | **45.12** | **12.09** |
 | **K64-PERSTAGE** | **.531** | **.566** | **.285** | **3.655** | **44.32** | **12.14** |
